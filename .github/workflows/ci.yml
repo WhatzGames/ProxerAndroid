@@ -42,15 +42,3 @@ jobs:
         with:
           name: Outputs
           path: build/outputs
-
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Probe ksp-api
-        run: |
-          for repo in "https://repo.maven.apache.org/maven2" "https://plugins.gradle.org/m2" "https://dl.google.com/dl/android/maven2" "https://jitpack.io"; do
-            for v in 1.4.10 1.4.21 1.4.32 1.5.31; do
-              code=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "$repo/org/jetbrains/kotlin/kotlin-symbol-processing-api/$v/kotlin-symbol-processing-api-$v.jar")
-              echo "$code $repo $v"
-            done
-          done

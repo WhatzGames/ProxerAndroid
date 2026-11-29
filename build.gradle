@@ -240,7 +240,7 @@ configurations.all {
             "org.jetbrains": "13.0",
         ]
 
-        if (requested.group in pins) {
+        if (requested.group in pins && requested.name != "kotlin-symbol-processing-api") {
             useVersion pins[requested.group]
         }
     }
