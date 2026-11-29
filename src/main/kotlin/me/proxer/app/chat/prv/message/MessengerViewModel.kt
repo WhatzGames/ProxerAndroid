@@ -118,7 +118,7 @@ class MessengerViewModel(initialConference: LocalConference) : PagedViewModel<Lo
             .filterSome()
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
-            .subscribe { draft.value = it }
+            .subscribe { value -> draft.value = value }
     }
 
     fun updateDraft(draft: String) {
