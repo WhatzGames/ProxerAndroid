@@ -451,7 +451,7 @@ class MediaInfoFragment : BaseContentFragment<Entry>(R.layout.fragment_media_inf
                         .subscribe { onClick.invoke(items[index]) }
                 }
 
-                if (layout is MaxLineFlexboxLayout && !layout.canAddView(chip)) {
+                if (!layout.canAddView(chip)) {
                     layout.showAllEvents
                         .autoDisposable(viewLifecycleOwner.scope(Lifecycle.Event.ON_DESTROY))
                         .subscribe { bindChips(layout, items, mapFunction, onClick) }

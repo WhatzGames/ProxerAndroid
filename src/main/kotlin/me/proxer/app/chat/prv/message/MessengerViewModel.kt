@@ -7,6 +7,8 @@ import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
 import io.reactivex.rxkotlin.plusAssign
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 import io.reactivex.schedulers.Schedulers
 import me.proxer.app.base.PagedViewModel
 import me.proxer.app.chat.prv.LocalConference
@@ -112,9 +114,8 @@ class MessengerViewModel(initialConference: LocalConference) : PagedViewModel<Lo
     fun loadDraft() {
         draftDisposable?.dispose()
         draftDisposable = Single
-            .fromCallable { storageHelper.getMessageDraft(safeConference.id.toString()) }
-            .filter { it != null }
-            .map { it!! }
+            .fromCallable { storageHelper.getMessageDraft(safeConference.id.toString()).toOptional() }
+            .filterSome()
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe { draft.value = it }

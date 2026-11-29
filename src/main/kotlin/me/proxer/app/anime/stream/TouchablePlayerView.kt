@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package me.proxer.app.anime.stream
 
 import android.annotation.SuppressLint

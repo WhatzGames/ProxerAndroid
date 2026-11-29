@@ -12,6 +12,8 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.jakewharton.rxbinding3.view.clicks
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial
 import com.mikepenz.iconics.utils.colorInt
@@ -78,9 +80,8 @@ class ChatRoomUserAdapter : BaseAdapter<ChatRoomUser, ViewHolder>() {
                 .subscribe(participantClickSubject)
 
             status.linkClicks()
-                .map { it.toPrefixedUrlOrNull() }
-                .filter { it != null }
-                .map { it!! }
+                .map { it.toPrefixedUrlOrNull().toOptional() }
+                .filterSome()
                 .autoDisposable(this)
                 .subscribe(statusLinkClickSubject)
 
