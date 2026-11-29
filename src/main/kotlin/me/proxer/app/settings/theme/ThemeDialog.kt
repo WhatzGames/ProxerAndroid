@@ -44,6 +44,7 @@ class ThemeDialog : BaseDialog() {
                 R.id.systemButton -> ThemeVariant.SYSTEM
                 R.id.lightButton -> ThemeVariant.LIGHT
                 R.id.darkButton -> ThemeVariant.DARK
+                R.id.legacyButton -> ThemeVariant.LEGACY
                 else -> error("Unknown radio button id: $id")
             }
 
@@ -65,6 +66,7 @@ class ThemeDialog : BaseDialog() {
             when (preferenceHelper.themeContainer.variant) {
                 ThemeVariant.LIGHT -> R.id.lightButton
                 ThemeVariant.DARK -> R.id.darkButton
+                ThemeVariant.LEGACY -> R.id.legacyButton
                 ThemeVariant.SYSTEM -> R.id.systemButton
             }
         )

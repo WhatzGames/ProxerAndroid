@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.App.Legacy" parent="Theme.App" />
+    <style name="Theme.App.BG.Legacy" parent="Theme.App.BG" />
+    <style name="Theme.App.Gloomy.Legacy" parent="Theme.App.Gloomy" />
+
+    <style name="Theme.App.Legacy.NoBackground" parent="Theme.App.NoBackground" />
+    <style name="Theme.App.BG.Legacy.NoBackground" parent="Theme.App.BG.NoBackground" />
+    <style name="Theme.App.Gloomy.Legacy.NoBackground" parent="Theme.App.Gloomy.NoBackground" />
+</resources>
