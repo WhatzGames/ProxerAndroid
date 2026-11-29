@@ -42,23 +42,3 @@ jobs:
         with:
           name: Outputs
           path: build/outputs
-
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check artifact availability
-        run: |
-          for u in \
-            "https://repo.maven.apache.org/maven2/io/insert-koin/koin-androidx-viewmodel/maven-metadata.xml" \
-            "https://repo.maven.apache.org/maven2/io/insert-koin/koin-android/maven-metadata.xml" \
-            "https://repo.maven.apache.org/maven2/com/google/android/flexbox/maven-metadata.xml" \
-            "https://dl.google.com/dl/android/maven2/com/google/android/flexbox/maven-metadata.xml" \
-            "https://dl.google.com/dl/android/maven2/com/google/android/exoplayer/exoplayer/maven-metadata.xml" \
-            ; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "$u")
-            echo "$code $u"
-          done
-          echo "=== versions ==="
-          curl -s "https://repo.maven.apache.org/maven2/io/insert-koin/koin-androidx-viewmodel/maven-metadata.xml" | grep -oE "<version>[^<]+" | tail -8
-          curl -s "https://dl.google.com/dl/android/maven2/com/google/android/flexbox/maven-metadata.xml" | grep -oE "<version>[^<]+" | tail -8
-          curl -s "https://repo.maven.apache.org/maven2/com/google/android/flexbox/maven-metadata.xml" | grep -oE "<version>[^<]+" | tail -8

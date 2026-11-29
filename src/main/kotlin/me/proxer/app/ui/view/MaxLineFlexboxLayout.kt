@@ -7,12 +7,12 @@ import android.view.View
 import android.view.View.MeasureSpec.AT_MOST
 import android.view.View.MeasureSpec.UNSPECIFIED
 import android.view.View.MeasureSpec.makeMeasureSpec
+import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.withStyledAttributes
-import com.google.android.flexbox.FlexboxLayout
 import com.jakewharton.rxbinding3.view.clicks
 import com.uber.autodispose.android.ViewScopeProvider
 import com.uber.autodispose.autoDisposable
@@ -21,13 +21,17 @@ import me.proxer.app.R
 import me.proxer.app.util.extension.resolveColor
 
 /**
+ * A simple wrap-content row layout with an optional maxLines limit and a "show all" button.
+ * Replaces the former FlexboxLayout-based implementation (the flexbox artifact is no longer
+ * available on public Maven repositories); only flexWrap="wrap" semantics are supported.
+ *
  * @author Ruben Gees
  */
 class MaxLineFlexboxLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : FlexboxLayout(context, attrs, defStyleAttr) {
+) : ViewGroup(context, attrs, defStyleAttr) {
 
     val showAllEvents: PublishSubject<Unit> = PublishSubject.create()
 
@@ -91,11 +95,72 @@ class MaxLineFlexboxLayout @JvmOverloads constructor(
             .autoDisposable(ViewScopeProvider.from(this))
             .subscribe(showAllEvents)
 
-        container.layoutParams = LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            isWrapBefore = true
-        }
+        container.layoutParams = LayoutParams(MATCH_PARENT, WRAP_CONTENT)
 
         container.addView(button)
         super.addView(container)
     }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val maxWidth = MeasureSpec.getSize(widthMeasureSpec)
+        var widthUsed = 0
+        var lineHeight = 0
+        var totalHeight = 0
+        var widest = 0
+
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+
+            if (child.visibility == GONE) continue
+
+            measureChild(child, widthMeasureSpec, heightMeasureSpec)
+
+            if (widthUsed + child.measuredWidth > maxWidth && widthUsed > 0) {
+                totalHeight += lineHeight
+                widest = maxOf(widest, widthUsed)
+                widthUsed = 0
+                lineHeight = 0
+            }
+
+            widthUsed += child.measuredWidth
+            lineHeight = maxOf(lineHeight, child.measuredHeight)
+        }
+
+        totalHeight += lineHeight
+        widest = maxOf(widest, widthUsed)
+
+        setMeasuredDimension(
+            resolveSize(widest, widthMeasureSpec),
+            resolveSize(totalHeight, heightMeasureSpec)
+        )
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val maxWidth = r - l
+        var x = 0
+        var y = 0
+        var lineHeight = 0
+
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+
+            if (child.visibility == GONE) continue
+
+            if (x + child.measuredWidth > maxWidth && x > 0) {
+                x = 0
+                y += lineHeight
+                lineHeight = 0
+            }
+
+            child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)
+            x += child.measuredWidth
+            lineHeight = maxOf(lineHeight, child.measuredHeight)
+        }
+    }
+
+    override fun generateDefaultLayoutParams() = LayoutParams(WRAP_CONTENT, WRAP_CONTENT)
+
+    override fun checkLayoutParams(p: LayoutParams?) = p != null
+
+    override fun generateLayoutParams(p: LayoutParams) = LayoutParams(p)
 }
