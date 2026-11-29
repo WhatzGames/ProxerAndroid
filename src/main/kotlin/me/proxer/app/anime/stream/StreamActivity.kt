@@ -93,7 +93,6 @@ import me.zhanghai.android.materialprogressbar.MaterialProgressBar
 import me.zhanghai.android.materialprogressbar.ThinCircularProgressDrawable
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
-import org.chromium.net.CronetEngine
 import timber.log.Timber
 
 /**
@@ -145,8 +144,7 @@ class StreamActivity : BaseActivity() {
         get() = intent.getParcelableExtra(AD_TAG_EXTRA)
 
     private val client by safeInject<OkHttpClient>()
-    private val cronetEngine by safeInject<CronetEngine>()
-    private val playerManager by unsafeLazy { StreamPlayerManager(this, client, cronetEngine, adTag) }
+    private val playerManager by unsafeLazy { StreamPlayerManager(this, client, adTag) }
 
     internal val playerView: TouchablePlayerView by bindView(R.id.player)
 

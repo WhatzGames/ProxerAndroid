@@ -1,7 +1,7 @@
 package me.proxer.app.util.http
 
 import org.chromium.net.CronetEngine
-import org.chromium.net.CronetException
+import java.io.IOException
 import org.chromium.net.UrlRequest
 import org.chromium.net.UrlResponseInfo
 import java.io.ByteArrayOutputStream
@@ -18,7 +18,7 @@ fun CronetEngine.getString(url: String, headers: Map<String, String> = emptyMap(
     val latch = CountDownLatch(1)
     val output = ByteArrayOutputStream()
     var result: String? = null
-    var failure: CronetException? = null
+    var failure: Exception? = null
 
     val callback = object : UrlRequest.Callback() {
         private val buffer = ByteBuffer.allocateDirect(16 * 1024)
@@ -41,13 +41,17 @@ fun CronetEngine.getString(url: String, headers: Map<String, String> = emptyMap(
             latch.countDown()
         }
 
-        override fun onFailed(request: UrlRequest, info: UrlResponseInfo?, error: CronetException) {
+        override fun onRedirectReceived(request: UrlRequest, info: UrlResponseInfo, newLocationUrl: String) {
+            request.followRedirect()
+        }
+
+        override fun onFailed(request: UrlRequest, info: UrlResponseInfo?, error: org.chromium.net.CronetException) {
             failure = error
             latch.countDown()
         }
 
         override fun onCanceled(request: UrlRequest, info: UrlResponseInfo) {
-            failure = CronetException("Request was canceled", null)
+            failure = IOException("Request was canceled")
             latch.countDown()
         }
     }
