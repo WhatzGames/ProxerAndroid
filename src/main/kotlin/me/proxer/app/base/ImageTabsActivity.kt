@@ -136,7 +136,7 @@ abstract class ImageTabsActivity : DrawerActivity() {
         if (headerImageUrl == null) {
             loadEmptyImage()
 
-            startPostponedEnterTransition()
+            startEnterTransitionIfPostponed()
         } else {
             GlideApp.with(this)
                 .load(headerImageUrl.toString())
@@ -147,19 +147,19 @@ abstract class ImageTabsActivity : DrawerActivity() {
                             headerImage.setImageDrawable(resource)
 
                             if (resource != null) {
-                                startPostponedEnterTransition()
+                                startEnterTransitionIfPostponed()
                             }
                         }
 
                         override fun onLoadFailed(errorDrawable: Drawable?) {
-                            startPostponedEnterTransition()
+                            startEnterTransitionIfPostponed()
                         }
                     }
                 )
         }
     }
 
-    private fun startPostponedEnterTransition() {
+    private fun startEnterTransitionIfPostponed() {
         if (isEnterTransitionPostponed) {
             supportStartPostponedEnterTransition()
             isEnterTransitionPostponed = false
