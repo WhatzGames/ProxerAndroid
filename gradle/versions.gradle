@@ -70,7 +70,7 @@ ext {
     subsamplingPdfDecoderVersion = "ad07ddf671"
     materialDialogsVersion = "3.3.0"
     emojiIosVersion = "9058c30868"
-    exoplayerVersion = "2.18.7"
+    exoplayerVersion = "2.17.1"
     previewSeekbarVersion = "09eec85551"
     materialProgressBarVersion = "1.6.1"
     materialRatingBarVersion = "1.4.0"

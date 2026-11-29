@@ -42,14 +42,3 @@ jobs:
         with:
           name: Outputs
           path: build/outputs
-
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Probe exoplayer minCompileSdk
-        run: |
-          for v in 2.13.3 2.14.2 2.15.2 2.16.1 2.17.1 2.18.7; do
-            code=$(curl -s -o /tmp/e.aar -w "%{http_code}" "https://dl.google.com/dl/android/maven2/com/google/android/exoplayer/exoplayer/$v/exoplayer-$v.aar")
-            m=$(unzip -p /tmp/e.aar META-INF/com/android/build/gradle/aar-metadata.properties 2>/dev/null | grep minCompileSdk || echo none)
-            echo "$v pom/aar=$code $m"
-          done
