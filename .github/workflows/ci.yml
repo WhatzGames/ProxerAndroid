@@ -46,9 +46,16 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Probe metadata
+      - name: Probe 2021-era artifact existence
         run: |
-          for g in "com/mikepenz/aboutlibraries-core" "com/mikepenz/fastadapter" "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm" "com/mikepenz/materialdrawer"; do
-            echo "== $g =="
-            curl -s "https://repo.maven.apache.org/maven2/$g/maven-metadata.xml" | grep -oE "<version>[^<]+" | sed 's/<version>//' | tail -6
+          for ga in \
+            "com/mikepenz/aboutlibraries-core/8.6.3" "com/mikepenz/aboutlibraries-core/8.6.4" "com/mikepenz/aboutlibraries-core/8.6.5" "com/mikepenz/aboutlibraries-core/8.6.6" "com/mikepenz/aboutlibraries-core/8.6.7" \
+            "com/mikepenz/fastadapter/5.5.0" "com/mikepenz/fastadapter/5.6.0" \
+            "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.4.3" "org/jetbrains/kotlinx/kotlinx-coroutines-android/1.4.3" \
+            "com/mikepenz/materialdrawer/8.3.1" "com/mikepenz/iconics-core/5.2.4" "com/mikepenz/crossfader/1.6.0" \
+            ; do
+            g=$(echo "$ga" | cut -d/ -f1-2); v=$(echo "$ga" | cut -d/ -f3)
+            a=$(echo "$g" | tr '/' '.')
+            code=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "https://repo.maven.apache.org/maven2/$g/$v/$a-$v.pom")
+            echo "$code $a:$v"
           done
