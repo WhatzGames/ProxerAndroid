@@ -42,3 +42,15 @@ jobs:
         with:
           name: Outputs
           path: build/outputs
+
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe ksp-api versions
+        run: |
+          curl -s "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-symbol-processing-api/maven-metadata.xml" | grep -oE "<version>[^<]+" | tail -12
+          echo "---1.4.x---"
+          for v in 1.4.21 1.4.30 1.4.31 1.4.32; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-symbol-processing-api/$v/kotlin-symbol-processing-api-$v.jar")
+            echo "$v $code"
+          done
