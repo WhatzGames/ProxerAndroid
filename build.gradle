@@ -236,6 +236,8 @@ configurations.all {
             "androidx.recyclerview": "1.2.0-beta01",
             "androidx.browser": "1.3.0",
             "com.google.android.material": "1.3.0-rc01",
+            "org.jetbrains.kotlin": "1.4.21",
+            "org.jetbrains": "13.0",
         ]
 
         if (requested.group in pins) {
