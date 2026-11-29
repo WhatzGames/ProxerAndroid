@@ -249,7 +249,15 @@ configurations.all {
             "org.jetbrains.kotlinx:kotlinx-coroutines-core": "1.4.3",
         ]
 
-        if (requested.group in pins && requested.name != "kotlin-symbol-processing-api") {
+        def key = "${requested.group}:${requested.name}"
+
+        if (requested.name == "kotlin-symbol-processing-api") {
+            return
+        }
+
+        if (pins.containsKey(key)) {
+            useVersion pins[key]
+        } else if (pins.containsKey(requested.group)) {
             useVersion pins[requested.group]
         }
     }
