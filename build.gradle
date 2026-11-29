@@ -19,6 +19,7 @@ apply from: "${projectDir}/gradle/utils.gradle"
 
 android {
     compileSdkVersion rootProject.ext.compileSdkVersion
+    buildToolsVersion "30.0.3"
     ndkVersion rootProject.ext.ndkVersion
 
     dexOptions {
