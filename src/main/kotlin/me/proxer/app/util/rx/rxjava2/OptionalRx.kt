@@ -17,7 +17,7 @@ fun <T : Any> Single<Optional<T>>.filterSome(): Single<T> =
         if (optional is Some<*>) {
             Single.just((optional as Some<T>).value)
         } else {
-            Single.empty()
+            Single.error(NoSuchElementException("Optional was None"))
         }
     }
 

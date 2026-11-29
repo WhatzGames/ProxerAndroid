@@ -7,6 +7,7 @@ import me.proxer.app.profile.ProfileViewModel.UserInfoWrapper
 import me.proxer.app.util.extension.buildSingle
 import me.proxer.app.util.rx.None
 import me.proxer.app.util.rx.Optional
+import me.proxer.app.util.rx.toNullable
 import me.proxer.library.entity.user.UserInfo
 
 /**

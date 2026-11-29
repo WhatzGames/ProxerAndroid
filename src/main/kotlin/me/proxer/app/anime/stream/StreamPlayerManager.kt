@@ -41,7 +41,7 @@ import kotlin.properties.Delegates
 /**
  * @author Ruben Gees
  */
-class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, adTag: Uri?) {
+class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, private val adTag: Uri?) {
 
     private companion object {
         private const val WAS_PLAYING_EXTRA = "was_playing"
