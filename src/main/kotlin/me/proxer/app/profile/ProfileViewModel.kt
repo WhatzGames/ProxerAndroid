@@ -1,7 +1,7 @@
 package me.proxer.app.profile
 
-import com.gojuno.koptional.None
-import com.gojuno.koptional.Optional
+import me.proxer.app.util.rx.None
+import me.proxer.app.util.rx.Optional
 import io.reactivex.Single
 import io.reactivex.rxkotlin.plusAssign
 import me.proxer.app.base.BaseViewModel

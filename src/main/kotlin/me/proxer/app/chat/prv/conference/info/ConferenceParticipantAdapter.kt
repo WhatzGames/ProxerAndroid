@@ -10,8 +10,6 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
-import com.gojuno.koptional.rxjava2.filterSome
-import com.gojuno.koptional.toOptional
 import com.jakewharton.rxbinding3.view.clicks
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.typeface.library.community.material.CommunityMaterial
@@ -80,8 +78,9 @@ class ConferenceParticipantAdapter : BaseAdapter<ConferenceParticipant, ViewHold
                 .subscribe(participantClickSubject)
 
             status.linkClicks()
-                .map { it.toPrefixedUrlOrNull().toOptional() }
-                .filterSome()
+                .map { it.toPrefixedUrlOrNull() }
+                .filter { it != null }
+                .map { it!! }
                 .autoDisposable(this)
                 .subscribe(statusLinkClickSubject)
 

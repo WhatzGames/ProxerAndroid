@@ -1,7 +1,7 @@
 package me.proxer.app.chat.pub.message
 
-import com.gojuno.koptional.rxjava2.filterSome
-import com.gojuno.koptional.toOptional
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 import io.reactivex.Flowable
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers

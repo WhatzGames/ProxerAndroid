@@ -2,8 +2,6 @@ package me.proxer.app.chat.prv.message
 
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
-import com.gojuno.koptional.rxjava2.filterSome
-import com.gojuno.koptional.toOptional
 import io.reactivex.Completable
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -114,8 +112,9 @@ class MessengerViewModel(initialConference: LocalConference) : PagedViewModel<Lo
     fun loadDraft() {
         draftDisposable?.dispose()
         draftDisposable = Single
-            .fromCallable { storageHelper.getMessageDraft(safeConference.id.toString()).toOptional() }
-            .filterSome()
+            .fromCallable { storageHelper.getMessageDraft(safeConference.id.toString()) }
+            .filter { it != null }
+            .map { it!! }
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe { draft.value = it }

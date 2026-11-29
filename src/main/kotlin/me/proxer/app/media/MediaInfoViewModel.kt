@@ -1,7 +1,7 @@
 package me.proxer.app.media
 
 import androidx.lifecycle.MutableLiveData
-import com.gojuno.koptional.Some
+import me.proxer.app.util.rx.Some
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
