@@ -46,10 +46,18 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Probe versions
+      - name: Probe exact artifacts
         run: |
-          for ga in "com.mikepenz:aboutlibraries-core" "com.mikepenz:fastadapter" "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm" "com.mikepenz:materialdrawer" "com.mikepenz:iconics-core" "com.mikepenz:crossfader"; do
-            grp="${ga%%:*}"; art="${ga##*:}"; path=$(echo "$grp" | tr '.' '/')
-            echo "== $ga =="
-            curl -s "https://repo.maven.apache.org/maven2/$path/$art/maven-metadata.xml" | grep -oE "<version>[^<]+" | sed 's/<version>//' | grep -E "^(8|9|5|1\.)" | head -20
+          for u in \
+            "com/mikepenz/aboutlibraries-core/8.6.7/aboutlibraries-core-8.6.7.pom" \
+            "com/mikepenz/aboutlibraries/8.6.7/aboutlibraries-8.6.7.pom" \
+            "com/mikepenz/fastadapter/5.5.0/fastadapter-5.5.0.pom" \
+            "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.4.3/kotlinx-coroutines-core-jvm-1.4.3.pom" \
+            "org/jetbrains/kotlinx/kotlinx-coroutines-android/1.4.3/kotlinx-coroutines-android-1.4.3.pom" \
+            "com/mikepenz/materialdrawer/8.3.1/materialdrawer-8.3.1.pom" \
+            "com/mikepenz/iconics-core/5.2.4/iconics-core-5.2.4.pom" \
+            "com/mikepenz/crossfader/1.6.0/crossfader-1.6.0.pom" \
+            ; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "https://repo.maven.apache.org/maven2/$u")
+            echo "$code $u"
           done
