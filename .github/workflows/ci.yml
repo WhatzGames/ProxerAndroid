@@ -42,3 +42,13 @@ jobs:
         with:
           name: Outputs
           path: build/outputs
+
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe metadata
+        run: |
+          for g in "com/mikepenz/aboutlibraries-core" "com/mikepenz/fastadapter" "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm" "com/mikepenz/materialdrawer"; do
+            echo "== $g =="
+            curl -s "https://repo.maven.apache.org/maven2/$g/maven-metadata.xml" | grep -oE "<version>[^<]+" | sed 's/<version>//' | tail -6
+          done
