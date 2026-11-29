@@ -49,20 +49,16 @@ jobs:
       - name: Check artifact availability
         run: |
           for u in \
-            "https://repo.maven.apache.org/maven2/com/google/android/flexbox/3.0.0/flexbox-3.0.0.pom" \
-            "https://repo.maven.apache.org/maven2/com/google/android/flexbox/2.0.1/flexbox-2.0.1.pom" \
-            "https://dl.google.com/dl/android/maven2/com/google/android/exoplayer/extension-cast/2.18.7/extension-cast-2.18.7.pom" \
-            "https://dl.google.com/dl/android/maven2/com/google/android/exoplayer/extension-okhttp/2.18.7/extension-okhttp-2.18.7.pom" \
-            "https://dl.google.com/dl/android/maven2/com/google/android/exoplayer/extension-ima/2.18.7/extension-ima-2.18.7.pom" \
-            "https://repo.maven.apache.org/maven2/io/insert-koin/koin-androidx-viewmodel/3.0.0/koin-androidx-viewmodel-3.0.0.pom" \
-            "https://repo.maven.apache.org/maven2/io/insert-koin/koin-androidx-viewmodel/3.2.0/koin-androidx-viewmodel-3.2.0.pom" \
-            "https://repo.maven.apache.org/maven2/io/insert-koin/koin-androidx-viewmodel/3.3.0/koin-androidx-viewmodel-3.3.0.pom" \
-            "https://repo.maven.apache.org/maven2/io/insert-koin/koin-androidx-viewmodel/3.4.0/koin-androidx-viewmodel-3.4.0.pom" \
-            "https://repo.maven.apache.org/maven2/io/insert-koin/koin-core/3.1.6/koin-core-3.1.6.pom" \
-            "https://repo.maven.apache.org/maven2/org/koin/koin-core/2.2.2/koin-core-2.2.2.pom" \
-            "https://repo.maven.apache.org/maven2/org/koin/koin-android/2.2.2/koin-android-2.2.2.pom" \
-            "https://jitpack.io/com/github/google/flexbox-layout/flexbox/3.0.0/flexbox-3.0.0.pom" \
+            "https://repo.maven.apache.org/maven2/io/insert-koin/koin-androidx-viewmodel/maven-metadata.xml" \
+            "https://repo.maven.apache.org/maven2/io/insert-koin/koin-android/maven-metadata.xml" \
+            "https://repo.maven.apache.org/maven2/com/google/android/flexbox/maven-metadata.xml" \
+            "https://dl.google.com/dl/android/maven2/com/google/android/flexbox/maven-metadata.xml" \
+            "https://dl.google.com/dl/android/maven2/com/google/android/exoplayer/exoplayer/maven-metadata.xml" \
             ; do
             code=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "$u")
             echo "$code $u"
           done
+          echo "=== versions ==="
+          curl -s "https://repo.maven.apache.org/maven2/io/insert-koin/koin-androidx-viewmodel/maven-metadata.xml" | grep -oE "<version>[^<]+" | tail -8
+          curl -s "https://dl.google.com/dl/android/maven2/com/google/android/flexbox/maven-metadata.xml" | grep -oE "<version>[^<]+" | tail -8
+          curl -s "https://repo.maven.apache.org/maven2/com/google/android/flexbox/maven-metadata.xml" | grep -oE "<version>[^<]+" | tail -8
