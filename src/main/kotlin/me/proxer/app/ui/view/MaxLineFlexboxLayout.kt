@@ -59,11 +59,13 @@ class MaxLineFlexboxLayout @JvmOverloads constructor(
 
     override fun addView(child: View) {
         if (canAddView(child)) {
-            if (currentWidth + child.measuredWidth > width) {
-                currentWidth = child.measuredWidth
-                currentLine++
-            } else {
-                currentWidth += child.measuredWidth
+            if (width != 0) {
+                if (currentWidth + child.measuredWidth > width) {
+                    currentWidth = child.measuredWidth
+                    currentLine++
+                } else {
+                    currentWidth += child.measuredWidth
+                }
             }
 
             super.addView(child)
@@ -71,11 +73,13 @@ class MaxLineFlexboxLayout @JvmOverloads constructor(
     }
 
     fun canAddView(view: View): Boolean {
-        require(width != 0) { "Only call this method after this view has been laid out." }
-
         if (view.measuredWidth == 0) {
-            view.measure(makeMeasureSpec(width, AT_MOST), makeMeasureSpec(0, UNSPECIFIED))
+            // Before layout there is no width to measure against; use an unconstrained spec.
+            val widthSpec = if (width != 0) makeMeasureSpec(width, AT_MOST) else makeMeasureSpec(0, UNSPECIFIED)
+            view.measure(widthSpec, makeMeasureSpec(0, UNSPECIFIED))
         }
+
+        if (width == 0) return true
 
         return currentWidth + view.measuredWidth <= width || currentLine + 1 <= maxLines
     }
