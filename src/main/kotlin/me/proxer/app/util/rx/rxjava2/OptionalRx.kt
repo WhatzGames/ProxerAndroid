@@ -12,12 +12,12 @@ fun <T : Any> Observable<Optional<T>>.filterSome(): Observable<T> =
     filter { it is Some<*> }.map { (it as Some<T>).value }
 
 @Suppress("UNCHECKED_CAST")
-fun <T : Any> Single<Optional<T>>.filterSome(): Single<T> =
-    flatMap { optional ->
+fun <T : Any> Single<Optional<T>>.filterSome(): Maybe<T> =
+    flatMapMaybe { optional ->
         if (optional is Some<*>) {
-            Single.just((optional as Some<T>).value)
+            Maybe.just((optional as Some<T>).value)
         } else {
-            Single.error(NoSuchElementException("Optional was None"))
+            Maybe.empty()
         }
     }
 
