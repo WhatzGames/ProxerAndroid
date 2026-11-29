@@ -42,10 +42,3 @@ jobs:
         with:
           name: Outputs
           path: build/outputs
-
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - name: aboutlibraries-core 8.x versions
-        run: |
-          curl -s "https://repo.maven.apache.org/maven2/com/mikepenz/aboutlibraries-core/maven-metadata.xml" | grep -oE "<version>8\.[^<]+" | sed 's/<version>//' | tail -15

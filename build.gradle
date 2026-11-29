@@ -243,6 +243,7 @@ configurations.all {
             "com.mikepenz:iconics-core": "5.2.4",
             "com.mikepenz:crossfader": "1.6.0",
             "com.mikepenz:aboutlibraries": "8.6.7",
+            "com.mikepenz:aboutlibraries-core": "8.6.9",
             "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm": "1.4.3",
             "org.jetbrains.kotlinx:kotlinx-coroutines-android": "1.4.3",
             "org.jetbrains.kotlinx:kotlinx-coroutines-core": "1.4.3",
