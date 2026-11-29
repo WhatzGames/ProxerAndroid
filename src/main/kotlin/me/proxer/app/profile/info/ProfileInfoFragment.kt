@@ -7,8 +7,6 @@ import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import me.proxer.app.util.rx.rxjava2.filterSome
-import me.proxer.app.util.rx.toOptional
 import com.uber.autodispose.android.lifecycle.scope
 import com.uber.autodispose.autoDisposable
 import kotterknife.bindView
@@ -22,6 +20,8 @@ import me.proxer.app.util.extension.distanceInWordsToNow
 import me.proxer.app.util.extension.linkClicks
 import me.proxer.app.util.extension.linkify
 import me.proxer.app.util.extension.toPrefixedUrlOrNull
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import org.koin.core.parameter.parametersOf
 

@@ -7,8 +7,6 @@ import android.widget.TextView
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import me.proxer.app.util.rx.rxjava2.filterSome
-import me.proxer.app.util.rx.toOptional
 import com.jakewharton.rxbinding3.view.clicks
 import com.uber.autodispose.autoDisposable
 import io.reactivex.subjects.PublishSubject
@@ -22,6 +20,8 @@ import me.proxer.app.util.extension.linkClicks
 import me.proxer.app.util.extension.linkify
 import me.proxer.app.util.extension.mapBindingAdapterPosition
 import me.proxer.app.util.extension.toPrefixedUrlOrNull
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 import me.proxer.library.entity.chat.ChatRoom
 import okhttp3.HttpUrl
 

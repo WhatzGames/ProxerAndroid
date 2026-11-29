@@ -1,7 +1,5 @@
 package me.proxer.app.util.rx
 
-import me.proxer.app.util.rx.Optional
-import me.proxer.app.util.rx.toOptional
 import io.reactivex.Single
 import io.reactivex.SingleObserver
 import io.reactivex.disposables.Disposable

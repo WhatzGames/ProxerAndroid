@@ -5,8 +5,6 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.util.Size
-import me.proxer.app.util.rx.rxjava2.filterSome
-import me.proxer.app.util.rx.toOptional
 import io.reactivex.BackpressureStrategy
 import io.reactivex.Completable
 import io.reactivex.Flowable
@@ -15,6 +13,8 @@ import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
 import me.proxer.app.MainApplication.Companion.GENERIC_USER_AGENT
 import me.proxer.app.MainApplication.Companion.USER_AGENT
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 
 /**
  * @author Ruben Gees

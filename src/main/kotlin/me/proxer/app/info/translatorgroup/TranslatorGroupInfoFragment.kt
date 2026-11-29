@@ -11,8 +11,6 @@ import androidx.core.content.getSystemService
 import androidx.core.os.bundleOf
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import me.proxer.app.util.rx.rxjava2.filterSome
-import me.proxer.app.util.rx.toOptional
 import com.uber.autodispose.android.lifecycle.scope
 import com.uber.autodispose.autoDisposable
 import kotterknife.bindView
@@ -24,6 +22,8 @@ import me.proxer.app.util.extension.linkify
 import me.proxer.app.util.extension.toAppDrawable
 import me.proxer.app.util.extension.toPrefixedUrlOrNull
 import me.proxer.app.util.extension.toast
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 import me.proxer.library.entity.info.TranslatorGroup
 import me.proxer.library.enums.Country
 import org.koin.androidx.viewmodel.ext.android.viewModel

@@ -213,8 +213,13 @@ detekt {
 
     reports {
         xml.destination = file("$buildDir/reports/detekt/detekt.xml")
-        html.destination = file("$buildDir/reports/detekt/detekt.html")
+        html.enabled = false
     }
+}
+
+// kotlinx-html-jvm (detekt HTML report dependency) is no longer available on public Maven repos
+configurations.named("detekt") {
+    exclude group: "org.jetbrains.kotlinx", module: "kotlinx-html-jvm"
 }
 
 ktlint {
