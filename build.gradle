@@ -222,6 +222,15 @@ configurations.named("detekt") {
     exclude group: "org.jetbrains.kotlinx", module: "kotlinx-html-jvm"
 }
 
+// a transitive dependency resolves lifecycle to 2.5.1, which requires compileSdk 31 (we are on 30)
+configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "androidx.lifecycle") {
+            useVersion "2.2.0"
+        }
+    }
+}
+
 ktlint {
     version = ktlintVersion
     disabledRules = ["import-ordering"]
