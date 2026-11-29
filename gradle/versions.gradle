@@ -40,6 +40,7 @@ ext {
     adsIdentifierVersion = "17.0.0"
     interactiveMediaVersion = "3.14.0"
     castVersion = "19.0.0"
+    cronetVersion = "18.0.0"
 
     // RxJava
     rxJavaVersion = "2.2.20"

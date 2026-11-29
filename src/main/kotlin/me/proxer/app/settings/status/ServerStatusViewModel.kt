@@ -4,10 +4,9 @@ import io.reactivex.Single
 import me.proxer.app.MainApplication.Companion.USER_AGENT
 import me.proxer.app.base.BaseViewModel
 import me.proxer.app.util.extension.safeInject
-import me.proxer.app.util.extension.toBodySingle
+import me.proxer.app.util.http.getString
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
-import okhttp3.Request
+import org.chromium.net.CronetEngine
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -28,17 +27,20 @@ class ServerStatusViewModel : BaseViewModel<List<ServerStatus>>() {
 
     override val dataSingle: Single<List<ServerStatus>>
         get() = Single.fromCallable { validate() }
-            .flatMap { client.newCall(constructRequest()).toBodySingle() }
+            // Fetched via Cronet (Chromium stack): some networks reset plain OkHttp
+            // connections to the status server, browser-fingerprinted clients pass.
+            .flatMap {
+                Single.fromCallable {
+                    cronetEngine.getString(
+                        url.toString(),
+                        mapOf("User-Agent" to USER_AGENT, "Connection" to "close")
+                    )
+                }
+            }
             .map { Jsoup.parse(it) }
             .map { scrape(it) }
 
-    private val client by safeInject<OkHttpClient>()
-
-    private fun constructRequest() = Request.Builder()
-        .url(url)
-        .header("User-Agent", USER_AGENT)
-        .header("Connection", "close")
-        .build()
+    private val cronetEngine by safeInject<CronetEngine>()
 
     private fun scrape(document: Document): List<ServerStatus> {
         // Current status page (Cachet) server-renders one <li data-component="component"> per entry,
