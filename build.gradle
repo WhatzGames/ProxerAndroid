@@ -249,7 +249,7 @@ configurations.all {
             "org.jetbrains.kotlinx:kotlinx-coroutines-core": "1.4.3",
         ]
 
-        def key = "${requested.group}:${requested.name}"
+        def key = "${requested.group}:${requested.name}".toString()
 
         if (requested.name == "kotlin-symbol-processing-api") {
             return
