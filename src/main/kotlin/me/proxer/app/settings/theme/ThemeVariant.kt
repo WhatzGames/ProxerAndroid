@@ -15,6 +15,7 @@ enum class ThemeVariant(
 ) {
     LIGHT("0", R.string.theme_variant_light, AppCompatDelegate.MODE_NIGHT_NO),
     DARK("1", R.string.theme_variant_dark, AppCompatDelegate.MODE_NIGHT_YES),
+    LEGACY("3", R.string.theme_variant_legacy, AppCompatDelegate.MODE_NIGHT_YES),
     SYSTEM(
         "2",
         null,

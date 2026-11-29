@@ -200,7 +200,7 @@ private fun CustomTabsHelperFragment.fallbackHandleLink(
 fun CustomTabsHelperFragment.openHttpPage(activity: Activity, url: HttpUrl) {
     val colorScheme = when (getKoin().get<PreferenceHelper>().themeContainer.variant) {
         ThemeVariant.LIGHT -> CustomTabsIntent.COLOR_SCHEME_LIGHT
-        ThemeVariant.DARK -> CustomTabsIntent.COLOR_SCHEME_DARK
+        ThemeVariant.DARK, ThemeVariant.LEGACY -> CustomTabsIntent.COLOR_SCHEME_DARK
         ThemeVariant.SYSTEM -> CustomTabsIntent.COLOR_SCHEME_SYSTEM
     }
 

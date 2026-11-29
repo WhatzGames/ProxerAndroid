@@ -38,7 +38,7 @@ abstract class BaseActivity : AppCompatActivity(), CustomTabsAware {
     }
 
     protected open val theme
-        @StyleRes get() = preferenceHelper.themeContainer.theme.main
+        @StyleRes get() = preferenceHelper.themeContainer.main
 
     protected open val root: ViewGroup by bindView(R.id.root)
 
