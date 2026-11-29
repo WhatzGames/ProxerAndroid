@@ -100,7 +100,7 @@ class ChatViewModel(private val chatRoomId: String) : PagedViewModel<ParsedChatM
             .filterSome()
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
-            .subscribe { draft.value = it }
+            .subscribe { value -> draft.value = value }
     }
 
     fun updateDraft(draft: String) {
