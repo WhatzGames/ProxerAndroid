@@ -37,7 +37,6 @@
     <me.proxer.app.ui.view.MaxLineFlexboxLayout
         android:id="@+id/items"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:alignItems="flex_start" />
+        android:layout_height="wrap_content" />
 
 </merge>

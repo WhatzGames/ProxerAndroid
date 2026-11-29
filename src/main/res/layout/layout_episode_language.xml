@@ -39,8 +39,6 @@
         android:layout_below="@+id/languageContainer"
         android:layout_marginStart="4dp"
         android:layout_marginEnd="4dp"
-        android:layout_marginBottom="4dp"
-        app:alignItems="center"
-        app:justifyContent="center" />
+        android:layout_marginBottom="4dp" />
 
 </RelativeLayout>
