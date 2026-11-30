@@ -40,13 +40,19 @@ import me.proxer.app.MainApplication.Companion.USER_AGENT
 import me.proxer.app.util.DefaultActivityLifecycleCallbacks
 import me.proxer.app.util.ErrorUtils
 import okhttp3.OkHttpClient
+import org.chromium.net.CronetEngine
 import java.lang.ref.WeakReference
 import kotlin.properties.Delegates
 
 /**
  * @author Ruben Gees
  */
-class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, private val adTag: Uri?) {
+class StreamPlayerManager(
+    context: StreamActivity,
+    rawClient: OkHttpClient,
+    private val cronetEngine: CronetEngine,
+    private val adTag: Uri?
+) {
 
     private companion object {
         private const val WAS_PLAYING_EXTRA = "was_playing"
@@ -273,7 +279,7 @@ class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, priv
         // Content is fetched via Cronet (Chromium stack): some networks reset plain OkHttp
         // connections to Proxer's stream servers, while browser-fingerprinted clients pass.
         val cronetDataSourceFactory = CronetDataSourceFactory(
-            CronetEngineWrapper(context),
+            CronetEngineWrapper(cronetEngine),
             ContextCompat.getMainExecutor(context),
             USER_AGENT
         ).apply {

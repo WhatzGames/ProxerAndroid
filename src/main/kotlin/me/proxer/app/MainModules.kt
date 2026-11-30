@@ -148,7 +148,7 @@ private val applicationModules = module {
 
     // Chromium network stack: presents a browser TLS fingerprint, which some networks
     // require for Proxer's non-CDN hosts (stream/status servers). Used for streams + status page.
-    single { CronetEngine.Builder(androidContext()).build() }
+    single { CronetEngine.Builder(androidContext()).enableQuic(false).build() }
 
     single {
         val preferenceHelper = get<PreferenceHelper>()
