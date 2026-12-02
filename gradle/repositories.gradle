@@ -5,4 +5,13 @@ repositories {
     maven {
         url "https://jitpack.io"
     }
+    // Legacy jcenter mirrors: several pinned dependencies (exoplayer 2.11.8,
+    // flexbox 2.0.1, koin 2.2.2, koptional 1.7.0, ...) were only ever published
+    // to jcenter/bintray, which is shut down.
+    maven {
+        url "https://repo.gradle.org/artifactory/jcenter-backup/"
+    }
+    maven {
+        url "https://maven.aliyun.com/repository/jcenter"
+    }
 }
