@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ ${KEYSTORE:+1} ]] && [[ ${SECRETS:+1} ]]; then
-    echo "${KEYSTORE}" | base64 -d >keystore.jks
+    echo "${KEYSTORE}" | base64 -d >keystore.p12
     echo "${SECRETS}" | base64 -d >secrets.properties
     echo "Created secrets."
 else

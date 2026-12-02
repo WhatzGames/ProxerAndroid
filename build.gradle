@@ -74,6 +74,7 @@ android {
         if (shouldSign()) {
             release {
                 storeFile file(getFromSecrets("RELEASE_STORE_FILE"))
+                storeType "PKCS12"
                 storePassword getFromSecrets("RELEASE_STORE_PASSWORD")
                 keyAlias getFromSecrets("RELEASE_KEY_ALIAS")
                 keyPassword getFromSecrets("RELEASE_KEY_PASSWORD")
