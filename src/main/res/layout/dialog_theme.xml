@@ -53,6 +53,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/theme_variant_dark" />
+
+            <RadioButton
+                android:id="@+id/legacyButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/theme_variant_legacy" />
         </RadioGroup>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

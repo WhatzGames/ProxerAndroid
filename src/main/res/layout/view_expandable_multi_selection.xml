@@ -34,11 +34,9 @@
             android:contentDescription="@string/view_expandable_multi_selection_extend_content_description" />
     </LinearLayout>
 
-    <com.google.android.flexbox.FlexboxLayout
+    <me.proxer.app.ui.view.MaxLineFlexboxLayout
         android:id="@+id/items"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:alignItems="flex_start"
-        app:flexWrap="wrap" />
+        android:layout_height="wrap_content" />
 
 </merge>

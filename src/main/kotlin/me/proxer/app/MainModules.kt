@@ -77,6 +77,7 @@ import me.proxer.library.enums.Language
 import okhttp3.Cache
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
+import org.chromium.net.CronetEngine
 import okhttp3.brotli.BrotliInterceptor
 import okhttp3.internal.platform.Platform
 import okhttp3.logging.HttpLoggingInterceptor
@@ -144,6 +145,10 @@ private val applicationModules = module {
     }
 
     single { WorkManager.getInstance(androidContext()) }
+
+    // Chromium network stack: presents a browser TLS fingerprint, which some networks
+    // require for Proxer's non-CDN hosts (stream/status servers). Used for streams + status page.
+    single { CronetEngine.Builder(androidContext()).enableQuic(false).build() }
 
     single {
         val preferenceHelper = get<PreferenceHelper>()

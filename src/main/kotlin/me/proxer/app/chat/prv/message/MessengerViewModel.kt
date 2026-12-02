@@ -2,13 +2,13 @@ package me.proxer.app.chat.prv.message
 
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
-import com.gojuno.koptional.rxjava2.filterSome
-import com.gojuno.koptional.toOptional
 import io.reactivex.Completable
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
 import io.reactivex.rxkotlin.plusAssign
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 import io.reactivex.schedulers.Schedulers
 import me.proxer.app.base.PagedViewModel
 import me.proxer.app.chat.prv.LocalConference
@@ -118,7 +118,7 @@ class MessengerViewModel(initialConference: LocalConference) : PagedViewModel<Lo
             .filterSome()
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
-            .subscribe { draft.value = it }
+            .subscribe { value -> draft.value = value }
     }
 
     fun updateDraft(draft: String) {

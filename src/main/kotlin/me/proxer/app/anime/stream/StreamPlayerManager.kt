@@ -1,19 +1,26 @@
+@file:Suppress("DEPRECATION")
+
 package me.proxer.app.anime.stream
 
 import android.app.Activity
 import android.net.Uri
+import android.os.Bundle
+import androidx.core.content.ContextCompat
 import com.google.android.exoplayer2.C
-import com.google.android.exoplayer2.ExoPlaybackException
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.MediaMetadata
+import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.audio.AudioAttributes
-import com.google.android.exoplayer2.drm.DrmSessionManager
+import com.google.android.exoplayer2.drm.DrmSessionManagerProvider
 import com.google.android.exoplayer2.ext.cast.CastPlayer
 import com.google.android.exoplayer2.ext.cast.SessionAvailabilityListener
+import com.google.android.exoplayer2.ext.cronet.CronetDataSourceFactory
+import com.google.android.exoplayer2.ext.cronet.CronetEngineWrapper
 import com.google.android.exoplayer2.ext.ima.ImaAdsLoader
 import com.google.android.exoplayer2.ext.okhttp.OkHttpDataSourceFactory
 import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.MediaSourceFactory
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.source.ads.AdsMediaSource
 import com.google.android.exoplayer2.source.dash.DashMediaSource
@@ -22,26 +29,30 @@ import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.source.smoothstreaming.DefaultSsChunkSource
 import com.google.android.exoplayer2.source.smoothstreaming.SsMediaSource
 import com.google.android.exoplayer2.upstream.DataSource
+import com.google.android.exoplayer2.upstream.DataSpec
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter
+import com.google.android.exoplayer2.upstream.LoadErrorHandlingPolicy
 import com.google.android.exoplayer2.util.MimeTypes
 import com.google.android.exoplayer2.util.Util
-import com.google.android.gms.cast.MediaInfo
-import com.google.android.gms.cast.MediaMetadata
-import com.google.android.gms.cast.MediaQueueItem
-import com.google.android.gms.common.images.WebImage
 import io.reactivex.subjects.BehaviorSubject
 import io.reactivex.subjects.PublishSubject
 import me.proxer.app.MainApplication.Companion.USER_AGENT
 import me.proxer.app.util.DefaultActivityLifecycleCallbacks
 import me.proxer.app.util.ErrorUtils
 import okhttp3.OkHttpClient
+import org.chromium.net.CronetEngine
 import java.lang.ref.WeakReference
 import kotlin.properties.Delegates
 
 /**
  * @author Ruben Gees
  */
-class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, adTag: Uri?) {
+class StreamPlayerManager(
+    context: StreamActivity,
+    rawClient: OkHttpClient,
+    private val cronetEngine: CronetEngine,
+    private val adTag: Uri?
+) {
 
     private companion object {
         private const val WAS_PLAYING_EXTRA = "was_playing"
@@ -53,7 +64,7 @@ class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, adTa
     private val castSessionAvailabilityListener = object : SessionAvailabilityListener {
         override fun onCastSessionAvailable() {
             if (castPlayer != null) {
-                castPlayer.loadItem(castMediaSource, localPlayer.currentPosition)
+                castPlayer.setMediaItems(listOf(castMediaSource), 0, localPlayer.currentPosition)
 
                 currentPlayer = castPlayer
             }
@@ -68,12 +79,23 @@ class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, adTa
         }
     }
 
-    private val eventListener = object : Player.EventListener {
-        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+    private val eventListener = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
             when (playbackState) {
                 Player.STATE_BUFFERING, Player.STATE_IDLE -> playerStateSubject.onNext(PlayerState.LOADING)
                 Player.STATE_ENDED -> playerStateSubject.onNext(PlayerState.PAUSING)
                 Player.STATE_READY -> playerStateSubject.onNext(
+                    when (currentPlayer.playWhenReady) {
+                        true -> PlayerState.PLAYING
+                        false -> PlayerState.PAUSING
+                    }
+                )
+            }
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (currentPlayer.playbackState == Player.STATE_READY) {
+                playerStateSubject.onNext(
                     when (playWhenReady) {
                         true -> PlayerState.PLAYING
                         false -> PlayerState.PAUSING
@@ -82,7 +104,7 @@ class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, adTa
             }
         }
 
-        override fun onPlayerError(error: ExoPlaybackException) {
+        override fun onPlayerError(error: PlaybackException) {
             lastPosition = currentPlayer.currentPosition
 
             errorSubject.onNext(ErrorUtils.handle(error))
@@ -127,7 +149,7 @@ class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, adTa
     private val castPlayer = buildCastPlayer(context)
 
     private var adsLoader: ImaAdsLoader? = when {
-        adTag != null -> ImaAdsLoader(context, adTag).apply {
+        adTag != null -> ImaAdsLoader.Builder(context).build().apply {
             setPlayer(localPlayer)
         }
         else -> null
@@ -212,7 +234,7 @@ class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, adTa
         if (currentPlayer == localPlayer) {
             localPlayer.prepare(localMediaSource, false, false)
         } else if (currentPlayer == castPlayer) {
-            castPlayer.loadItem(castMediaSource, lastPosition)
+            castPlayer.setMediaItems(listOf(castMediaSource), 0, lastPosition)
         }
     }
 
@@ -253,58 +275,75 @@ class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, adTa
 
         val bandwidthMeter = DefaultBandwidthMeter.Builder(context).build()
         val okHttpDataSourceFactory = OkHttpDataSourceFactory(client, USER_AGENT, bandwidthMeter)
+
+        // Content is fetched via Cronet (Chromium stack): some networks reset plain OkHttp
+        // connections to Proxer's stream servers, while browser-fingerprinted clients pass.
+        val cronetDataSourceFactory = CronetDataSourceFactory(
+            CronetEngineWrapper(cronetEngine),
+            ContextCompat.getMainExecutor(context),
+            USER_AGENT
+        ).apply {
+            referer?.let { setDefaultRequestProperties(mapOf("Referer" to it)) }
+        }
+
         val imaFactory = ImaMediaSourceFactory(okHttpDataSourceFactory, this::buildLocalMediaSource)
-        val localMediaSource = buildLocalMediaSource(okHttpDataSourceFactory, uri)
+        val localMediaSource = buildLocalMediaSource(cronetDataSourceFactory, uri)
 
         val safeAdsLoader = adsLoader
+        val safeAdTag = adTag
 
-        return if (safeAdsLoader != null) {
-            AdsMediaSource(localMediaSource, imaFactory, safeAdsLoader, context.playerView)
+        return if (safeAdsLoader != null && safeAdTag != null) {
+            AdsMediaSource(
+                localMediaSource,
+                DataSpec(safeAdTag),
+                safeAdTag,
+                imaFactory,
+                safeAdsLoader,
+                context.playerView
+            )
         } else {
             localMediaSource
         }
     }
 
     private fun buildLocalMediaSource(dataSourceFactory: DataSource.Factory, uri: Uri): MediaSource {
+        val mediaItem = MediaItem.fromUri(uri)
+
         return when (val streamType = Util.inferContentType(uri)) {
             C.TYPE_SS ->
                 SsMediaSource.Factory(DefaultSsChunkSource.Factory(dataSourceFactory), dataSourceFactory)
-                    .createMediaSource(uri)
+                    .createMediaSource(mediaItem)
 
             C.TYPE_DASH ->
                 DashMediaSource.Factory(DefaultDashChunkSource.Factory(dataSourceFactory), dataSourceFactory)
-                    .createMediaSource(uri)
+                    .createMediaSource(mediaItem)
 
-            C.TYPE_HLS -> HlsMediaSource.Factory(dataSourceFactory).createMediaSource(uri)
+            C.TYPE_HLS -> HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
 
-            C.TYPE_OTHER -> ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(uri)
+            C.TYPE_OTHER -> ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
 
             else -> error("Unknown streamType: $streamType")
         }
     }
 
-    private fun buildCastMediaSource(name: String?, episode: Int?, coverUri: Uri?, uri: Uri): MediaQueueItem {
-        val mediaMetadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_TV_SHOW).apply {
-            if (name != null) {
-                putString(MediaMetadata.KEY_TITLE, name)
-            }
-
+    private fun buildCastMediaSource(name: String?, episode: Int?, coverUri: Uri?, uri: Uri): MediaItem {
+        val extras = Bundle().apply {
             if (episode != null) {
-                putInt(MediaMetadata.KEY_EPISODE_NUMBER, episode)
-            }
-
-            if (coverUri != null) {
-                addImage(WebImage(coverUri))
+                putInt("episode", episode)
             }
         }
 
-        val mediaInfo = MediaInfo.Builder(uri.toString())
-            .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
-            .setContentType(MimeTypes.VIDEO_MP4)
-            .setMetadata(mediaMetadata)
+        val mediaMetadata = MediaMetadata.Builder()
+            .setTitle(name)
+            .setArtworkUri(coverUri)
+            .setExtras(extras)
             .build()
 
-        return MediaQueueItem.Builder(mediaInfo).build()
+        return MediaItem.Builder()
+            .setUri(uri)
+            .setMimeType(MimeTypes.VIDEO_MP4)
+            .setMediaMetadata(mediaMetadata)
+            .build()
     }
 
     private fun buildLocalPlayer(context: StreamActivity): SimpleExoPlayer {
@@ -333,10 +372,15 @@ class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, adTa
     private class ImaMediaSourceFactory(
         private val okHttpDataSourceFactory: OkHttpDataSourceFactory,
         private val mediaSourceFunction: (DataSource.Factory, Uri) -> MediaSource
-    ) : MediaSourceFactory {
+    ) : MediaSource.Factory {
+
+        override fun setDrmSessionManagerProvider(drmSessionManagerProvider: DrmSessionManagerProvider?) = this
+
+        override fun setLoadErrorHandlingPolicy(loadErrorHandlingPolicy: LoadErrorHandlingPolicy?) = this
 
         override fun getSupportedTypes() = intArrayOf(C.TYPE_DASH, C.TYPE_HLS, C.TYPE_OTHER)
-        override fun createMediaSource(uri: Uri) = mediaSourceFunction(okHttpDataSourceFactory, uri)
-        override fun setDrmSessionManager(drmSessionManager: DrmSessionManager<*>?) = this
+
+        override fun createMediaSource(mediaItem: MediaItem): MediaSource =
+            mediaSourceFunction(okHttpDataSourceFactory, mediaItem.localConfiguration?.uri ?: Uri.EMPTY)
     }
 }

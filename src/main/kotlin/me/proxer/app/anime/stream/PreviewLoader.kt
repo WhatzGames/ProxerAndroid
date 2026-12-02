@@ -5,8 +5,6 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.util.Size
-import com.gojuno.koptional.rxjava2.filterSome
-import com.gojuno.koptional.toOptional
 import io.reactivex.BackpressureStrategy
 import io.reactivex.Completable
 import io.reactivex.Flowable
@@ -15,6 +13,8 @@ import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
 import me.proxer.app.MainApplication.Companion.GENERIC_USER_AGENT
 import me.proxer.app.MainApplication.Companion.USER_AGENT
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 
 /**
  * @author Ruben Gees
@@ -26,7 +26,12 @@ object PreviewLoader {
 
         fun getFrameAtTime(timeUs: Long, size: Size): Bitmap? {
             return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                mediaMetadataRetriever.getScaledFrameAtTime(timeUs, 0, size.width, size.height)
+                mediaMetadataRetriever.getScaledFrameAtTime(
+                    timeUs,
+                    MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                    size.width,
+                    size.height
+                )
             } else {
                 mediaMetadataRetriever.getFrameAtTime(timeUs)
             }

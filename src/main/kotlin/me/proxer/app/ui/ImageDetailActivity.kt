@@ -35,7 +35,7 @@ class ImageDetailActivity : BaseActivity() {
     }
 
     override val theme: Int
-        get() = preferenceHelper.themeContainer.theme.noBackground
+        get() = preferenceHelper.themeContainer.noBackground
 
     private val url: String
         get() = intent.getSafeStringExtra(URL_EXTRA)

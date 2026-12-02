@@ -15,7 +15,6 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
-import com.google.android.flexbox.FlexboxLayout
 import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 import com.jakewharton.rxbinding3.view.clicks
@@ -83,17 +82,17 @@ class MediaInfoFragment : BaseContentFragment<Entry>(R.layout.fragment_media_inf
     private val infoTable: TableLayout by bindView(R.id.infoTable)
 
     private val genresTitle: TextView by bindView(R.id.genresTitle)
-    private val genres: FlexboxLayout by bindView(R.id.genres)
+    private val genres: MaxLineFlexboxLayout by bindView(R.id.genres)
     private val tagsTitle: TextView by bindView(R.id.tagsTitle)
-    private val tags: FlexboxLayout by bindView(R.id.tags)
+    private val tags: MaxLineFlexboxLayout by bindView(R.id.tags)
     private val unratedTags: Button by bindView(R.id.unratedTags)
     private val spoilerTags: Button by bindView(R.id.spoilerTags)
     private val fskConstraintsTitle: TextView by bindView(R.id.fskConstraintsTitle)
-    private val fskConstraints: FlexboxLayout by bindView(R.id.fskConstraints)
+    private val fskConstraints: MaxLineFlexboxLayout by bindView(R.id.fskConstraints)
     private val translatorGroupsTitle: TextView by bindView(R.id.translatorGroupsTitle)
-    private val translatorGroups: FlexboxLayout by bindView(R.id.translatorGroups)
+    private val translatorGroups: MaxLineFlexboxLayout by bindView(R.id.translatorGroups)
     private val industriesTitle: TextView by bindView(R.id.industriesTitle)
-    private val industries: FlexboxLayout by bindView(R.id.industries)
+    private val industries: MaxLineFlexboxLayout by bindView(R.id.industries)
 
     private val noteContainer: ViewGroup by bindView(R.id.noteContainer)
     private val note: ImageView by bindView(R.id.note)
@@ -432,7 +431,7 @@ class MediaInfoFragment : BaseContentFragment<Entry>(R.layout.fragment_media_inf
 
     @Suppress("LabeledExpression")
     private fun <T> bindChips(
-        layout: FlexboxLayout,
+        layout: MaxLineFlexboxLayout,
         items: List<T>,
         mapFunction: (T) -> String = { it.toString() },
         onClick: ((T) -> Unit)? = null
@@ -452,7 +451,7 @@ class MediaInfoFragment : BaseContentFragment<Entry>(R.layout.fragment_media_inf
                         .subscribe { onClick.invoke(items[index]) }
                 }
 
-                if (layout is MaxLineFlexboxLayout && !layout.canAddView(chip)) {
+                if (!layout.canAddView(chip)) {
                     layout.showAllEvents
                         .autoDisposable(viewLifecycleOwner.scope(Lifecycle.Event.ON_DESTROY))
                         .subscribe { bindChips(layout, items, mapFunction, onClick) }
