@@ -13,6 +13,9 @@
     <issue id="NullSafeMutableLiveData" severity="ignore" />
     <issue id="UnpackedNativeCode" severity="ignore" />
 
+    <!-- PendingIntent mutability flags are inlined compile-time constants, safe below API 23/31. -->
+    <issue id="InlinedApi" severity="ignore" />
+
     <!-- Ignore errors about packages not contained in Android. These are safe. -->
     <issue id="InvalidPackage" severity="error">
         <ignore regexp=".*okio.*" />
