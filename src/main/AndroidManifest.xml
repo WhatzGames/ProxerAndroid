@@ -427,5 +427,12 @@
             android:authorities="${applicationId}.workmanager-init"
             android:exported="false"
             tools:node="remove" />
+
+        <!-- sharetarget 1.1.0 declares this service with an intent filter but no exported flag -->
+        <service
+            android:name="androidx.sharetarget.ChooserTargetServiceCompat"
+            android:exported="true"
+            android:permission="android.permission.BIND_CHOOSER_TARGET_SERVICE"
+            tools:replace="android:exported" />
     </application>
 </manifest>
