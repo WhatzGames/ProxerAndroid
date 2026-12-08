@@ -5,7 +5,6 @@ package me.proxer.app.anime.stream
 import android.app.Activity
 import android.net.Uri
 import android.os.Bundle
-import androidx.core.content.ContextCompat
 import com.google.android.exoplayer2.C
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.MediaMetadata
@@ -16,8 +15,6 @@ import com.google.android.exoplayer2.audio.AudioAttributes
 import com.google.android.exoplayer2.drm.DrmSessionManagerProvider
 import com.google.android.exoplayer2.ext.cast.CastPlayer
 import com.google.android.exoplayer2.ext.cast.SessionAvailabilityListener
-import com.google.android.exoplayer2.ext.cronet.CronetDataSourceFactory
-import com.google.android.exoplayer2.ext.cronet.CronetEngineWrapper
 import com.google.android.exoplayer2.ext.ima.ImaAdsLoader
 import com.google.android.exoplayer2.ext.okhttp.OkHttpDataSourceFactory
 import com.google.android.exoplayer2.source.MediaSource
@@ -40,19 +37,13 @@ import me.proxer.app.MainApplication.Companion.USER_AGENT
 import me.proxer.app.util.DefaultActivityLifecycleCallbacks
 import me.proxer.app.util.ErrorUtils
 import okhttp3.OkHttpClient
-import org.chromium.net.CronetEngine
 import java.lang.ref.WeakReference
 import kotlin.properties.Delegates
 
 /**
  * @author Ruben Gees
  */
-class StreamPlayerManager(
-    context: StreamActivity,
-    rawClient: OkHttpClient,
-    private val cronetEngine: CronetEngine,
-    private val adTag: Uri?
-) {
+class StreamPlayerManager(context: StreamActivity, rawClient: OkHttpClient, private val adTag: Uri?) {
 
     private companion object {
         private const val WAS_PLAYING_EXTRA = "was_playing"
@@ -275,19 +266,8 @@ class StreamPlayerManager(
 
         val bandwidthMeter = DefaultBandwidthMeter.Builder(context).build()
         val okHttpDataSourceFactory = OkHttpDataSourceFactory(client, USER_AGENT, bandwidthMeter)
-
-        // Content is fetched via Cronet (Chromium stack): some networks reset plain OkHttp
-        // connections to Proxer's stream servers, while browser-fingerprinted clients pass.
-        val cronetDataSourceFactory = CronetDataSourceFactory(
-            CronetEngineWrapper(cronetEngine),
-            ContextCompat.getMainExecutor(context),
-            USER_AGENT
-        ).apply {
-            referer?.let { setDefaultRequestProperties(mapOf("Referer" to it)) }
-        }
-
         val imaFactory = ImaMediaSourceFactory(okHttpDataSourceFactory, this::buildLocalMediaSource)
-        val localMediaSource = buildLocalMediaSource(cronetDataSourceFactory, uri)
+        val localMediaSource = buildLocalMediaSource(okHttpDataSourceFactory, uri)
 
         val safeAdsLoader = adsLoader
         val safeAdTag = adTag

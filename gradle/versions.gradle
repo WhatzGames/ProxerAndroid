@@ -5,8 +5,8 @@ ext {
     appVersionPatch = 0
 
     minSdkVersion = 21
-    targetSdkVersion = 30
-    compileSdkVersion = 30
+    targetSdkVersion = 31
+    compileSdkVersion = 31
     ndkVersion = "21.3.6528147"
 
     // Java
@@ -40,7 +40,6 @@ ext {
     adsIdentifierVersion = "17.0.0"
     interactiveMediaVersion = "3.14.0"
     castVersion = "19.0.0"
-    cronetVersion = "18.0.0"
 
     // RxJava
     rxJavaVersion = "2.2.20"

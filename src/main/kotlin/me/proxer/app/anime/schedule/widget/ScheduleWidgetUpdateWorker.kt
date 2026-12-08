@@ -179,7 +179,10 @@ class ScheduleWidgetUpdateWorker(
         }
 
         val detailIntent = applicationContext.intentFor<MediaActivity>()
-        val detailPendingIntent = PendingIntent.getActivity(applicationContext, 0, detailIntent, FLAG_UPDATE_CURRENT)
+        val detailPendingIntent = PendingIntent.getActivity(
+            applicationContext, 0, detailIntent,
+            FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val position = when (calendarEntries.isEmpty()) {
             true -> 0
@@ -227,7 +230,10 @@ class ScheduleWidgetUpdateWorker(
         views.setTextViewText(R.id.errorText, applicationContext.getString(errorAction.message))
 
         if (errorIntent != null) {
-            val errorPendingIntent = PendingIntent.getActivity(applicationContext, 0, errorIntent, FLAG_UPDATE_CURRENT)
+            val errorPendingIntent = PendingIntent.getActivity(
+                applicationContext, 0, errorIntent,
+                FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
 
             views.setTextViewText(R.id.errorButton, applicationContext.getString(errorAction.buttonMessage))
             views.setOnClickPendingIntent(R.id.errorButton, errorPendingIntent)
@@ -254,13 +260,19 @@ class ScheduleWidgetUpdateWorker(
 
     private fun bindBaseLayout(id: Int, views: RemoteViews) {
         val intent = MainActivity.getSectionIntent(applicationContext, MaterialDrawerWrapper.DrawerItem.SCHEDULE)
-        val pendingIntent = PendingIntent.getActivity(applicationContext, 0, intent, FLAG_UPDATE_CURRENT)
+        val pendingIntent = PendingIntent.getActivity(
+            applicationContext, 0, intent,
+            FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val updateIntent = applicationContext.intentFor<ScheduleWidgetProvider>()
             .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(id))
 
-        val updatePendingIntent = PendingIntent.getBroadcast(applicationContext, 0, updateIntent, FLAG_UPDATE_CURRENT)
+        val updatePendingIntent = PendingIntent.getBroadcast(
+            applicationContext, 0, updateIntent,
+            FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         views.setTextViewText(R.id.day, LocalDate.now().format(dayDateTimeFormatter))
         views.setOnClickPendingIntent(R.id.title, pendingIntent)
