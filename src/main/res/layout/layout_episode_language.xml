@@ -32,16 +32,13 @@
 
     </FrameLayout>
 
-    <com.google.android.flexbox.FlexboxLayout
+    <me.proxer.app.ui.view.MaxLineFlexboxLayout
         android:id="@+id/hosters"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/languageContainer"
         android:layout_marginStart="4dp"
         android:layout_marginEnd="4dp"
-        android:layout_marginBottom="4dp"
-        app:alignItems="center"
-        app:flexWrap="wrap"
-        app:justifyContent="center" />
+        android:layout_marginBottom="4dp" />
 
 </RelativeLayout>

@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package me.proxer.app.anime.stream
 
 import android.annotation.SuppressLint
@@ -42,7 +44,7 @@ class TouchablePlayerView @JvmOverloads constructor(
     private val notificationManager = requireNotNull(context.getSystemService<NotificationManager>())
 
     private val audioStreamType
-        get() = Util.getStreamTypeForAudioUsage(player?.audioComponent?.audioAttributes?.usage ?: C.USAGE_MEDIA)
+        get() = Util.getStreamTypeForAudioUsage(player?.audioAttributes?.usage ?: C.USAGE_MEDIA)
 
     private val canChangeAudio
         get() = audioManager.isVolumeFixed.not() ||

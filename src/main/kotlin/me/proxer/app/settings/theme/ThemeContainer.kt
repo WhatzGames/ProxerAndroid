@@ -1,9 +1,17 @@
 package me.proxer.app.settings.theme
 
+import androidx.annotation.StyleRes
+
 /**
  * @author Ruben Gees
  */
 data class ThemeContainer(val theme: Theme, val variant: ThemeVariant) {
+
+    val main: Int
+        @StyleRes get() = if (variant == ThemeVariant.LEGACY) theme.mainLegacy else theme.main
+
+    val noBackground: Int
+        @StyleRes get() = if (variant == ThemeVariant.LEGACY) theme.noBackgroundLegacy else theme.noBackground
 
     companion object {
         private const val DELIMITER = "_"

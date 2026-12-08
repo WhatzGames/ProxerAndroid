@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ This file is part of ProxerAndroid, licensed under the GNU General Public License
+  ~ v3.0. See LICENCE.txt for the full license text. No copyright is claimed for
+  ~ AI-generated content.
+  -->
+<resources>
+
+    <style name="Theme.App.Legacy" parent="Theme.App" />
+    <style name="Theme.App.BG.Legacy" parent="Theme.App.BG" />
+    <style name="Theme.App.Gloomy.Legacy" parent="Theme.App.Gloomy" />
+
+    <style name="Theme.App.Legacy.NoBackground" parent="Theme.App.NoBackground" />
+    <style name="Theme.App.BG.Legacy.NoBackground" parent="Theme.App.BG.NoBackground" />
+    <style name="Theme.App.Gloomy.Legacy.NoBackground" parent="Theme.App.Gloomy.NoBackground" />
+</resources>

@@ -1,12 +1,13 @@
 package me.proxer.app.profile
 
-import com.gojuno.koptional.None
-import com.gojuno.koptional.Optional
 import io.reactivex.Single
 import io.reactivex.rxkotlin.plusAssign
 import me.proxer.app.base.BaseViewModel
 import me.proxer.app.profile.ProfileViewModel.UserInfoWrapper
 import me.proxer.app.util.extension.buildSingle
+import me.proxer.app.util.rx.None
+import me.proxer.app.util.rx.Optional
+import me.proxer.app.util.rx.toNullable
 import me.proxer.library.entity.user.UserInfo
 
 /**

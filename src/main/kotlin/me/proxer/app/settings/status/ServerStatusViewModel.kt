@@ -20,7 +20,8 @@ import org.jsoup.nodes.TextNode
 class ServerStatusViewModel : BaseViewModel<List<ServerStatus>>() {
 
     private companion object {
-        private val url = "https://proxer.de".toHttpUrl()
+        // proxer.de redirects here; using the direct host also avoids networks that block proxer.de's IP.
+        private val url = "https://status.proxer.me".toHttpUrl()
     }
 
     override val isLoginRequired = false
@@ -40,6 +41,28 @@ class ServerStatusViewModel : BaseViewModel<List<ServerStatus>>() {
         .build()
 
     private fun scrape(document: Document): List<ServerStatus> {
+        // Current status page (Cachet) server-renders one <li data-component="component"> per entry,
+        // with the name in h3[data-slot="title"] and the status text in [data-slot="status"] span.
+        val fromStatusPage = document.select("li[data-component=component]").map { li ->
+            val name = li.selectFirst("h3[data-slot=title]")?.text()?.trim().orEmpty()
+            val status = li.selectFirst("[data-slot=status] span")?.text()?.trim().orEmpty()
+
+            ServerStatus(
+                name = name,
+                number = li.attr("data-component-id").toIntOrNull() ?: -1,
+                type = when {
+                    name.contains("stream", ignoreCase = true) -> ServerType.STREAM
+                    name.contains("manga", ignoreCase = true) -> ServerType.MANGA
+                    else -> ServerType.MAIN
+                },
+                online = status.equals("operational", ignoreCase = true)
+            )
+        }
+
+        return fromStatusPage.ifEmpty { scrapeLegacy(document) }
+    }
+
+    private fun scrapeLegacy(document: Document): List<ServerStatus> {
         return document.getElementsByTag("td").asSequence()
             .filter { it.children().none { child -> child.tagName() == "img" } }
             .flatMap { it.childNodes().asSequence() }

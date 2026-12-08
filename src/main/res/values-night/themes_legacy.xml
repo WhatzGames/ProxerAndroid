@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ This file is part of ProxerAndroid, licensed under the GNU General Public License
+  ~ v3.0. See LICENCE.txt for the full license text. No copyright is claimed for
+  ~ AI-generated content.
+  -->
+<resources>
+
+    <style name="Theme.App.Legacy" parent="Theme.App">
+        <item name="android:windowBackground">@color/background_legacy_night</item>
+        <item name="colorSelectedBackground">@color/selected_background_legacy_night</item>
+
+        <item name="colorSurface">@color/surface_legacy_night</item>
+        <item name="colorSelectedSurface">@color/selected_surface_legacy_night</item>
+    </style>
+
+    <style name="Theme.App.BG.Legacy" parent="Theme.App.BG">
+        <item name="android:windowBackground">@color/background_legacy_night</item>
+        <item name="colorSelectedBackground">@color/selected_background_legacy_night</item>
+
+        <item name="colorSurface">@color/surface_legacy_night</item>
+        <item name="colorSelectedSurface">@color/selected_surface_legacy_night</item>
+    </style>
+
+    <style name="Theme.App.Gloomy.Legacy" parent="Theme.App.Gloomy">
+        <item name="android:windowBackground">@color/background_legacy_night</item>
+        <item name="colorSelectedBackground">@color/selected_background_legacy_night</item>
+
+        <item name="colorSurface">@color/surface_legacy_night</item>
+        <item name="colorSelectedSurface">@color/selected_surface_legacy_night</item>
+    </style>
+</resources>

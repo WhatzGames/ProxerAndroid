@@ -1,7 +1,6 @@
 package me.proxer.app.media
 
 import androidx.lifecycle.MutableLiveData
-import com.gojuno.koptional.Some
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
@@ -17,6 +16,7 @@ import me.proxer.app.util.data.ResettingMutableLiveData
 import me.proxer.app.util.extension.buildSingle
 import me.proxer.app.util.extension.isTrulyAgeRestricted
 import me.proxer.app.util.extension.subscribeAndLogErrors
+import me.proxer.app.util.rx.Some
 import me.proxer.library.entity.info.Entry
 import me.proxer.library.entity.info.MediaUserInfo
 

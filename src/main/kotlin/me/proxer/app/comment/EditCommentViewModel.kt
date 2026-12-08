@@ -1,8 +1,6 @@
 package me.proxer.app.comment
 
 import androidx.lifecycle.MutableLiveData
-import com.gojuno.koptional.rxjava2.filterSome
-import com.gojuno.koptional.toOptional
 import io.reactivex.Single
 import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
@@ -12,6 +10,8 @@ import me.proxer.app.util.data.ResettingMutableLiveData
 import me.proxer.app.util.extension.buildSingle
 import me.proxer.app.util.extension.subscribeAndLogErrors
 import me.proxer.app.util.extension.toLocalComment
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 import me.proxer.library.ProxerException
 import me.proxer.library.ProxerException.ServerErrorType
 import me.proxer.library.entity.info.RatingDetails

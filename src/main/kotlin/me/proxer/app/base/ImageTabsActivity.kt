@@ -49,6 +49,8 @@ abstract class ImageTabsActivity : DrawerActivity() {
 
     private var isHeaderImageVisible = true
 
+    private var isEnterTransitionPostponed = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -57,6 +59,7 @@ abstract class ImageTabsActivity : DrawerActivity() {
 
         if (isTransitionPossible(savedInstanceState)) {
             supportPostponeEnterTransition()
+            isEnterTransitionPostponed = true
         }
 
         setupContent(savedInstanceState)
@@ -64,6 +67,14 @@ abstract class ImageTabsActivity : DrawerActivity() {
     }
 
     override fun onDestroy() {
+        // If the header image request was cancelled before delivering a result, the postponed
+        // enter transition would never start and the ExitTransitionCoordinator would keep this
+        // activity alive forever (LeakCanary: ResultReceiver -> ExitTransitionCoordinator -> mActivity).
+        if (isEnterTransitionPostponed) {
+            supportStartPostponedEnterTransition()
+            isEnterTransitionPostponed = false
+        }
+
         mediator?.detach()
         mediator = null
         viewPager.adapter = null
@@ -125,7 +136,7 @@ abstract class ImageTabsActivity : DrawerActivity() {
         if (headerImageUrl == null) {
             loadEmptyImage()
 
-            supportStartPostponedEnterTransition()
+            startEnterTransitionIfPostponed()
         } else {
             GlideApp.with(this)
                 .load(headerImageUrl.toString())
@@ -136,15 +147,22 @@ abstract class ImageTabsActivity : DrawerActivity() {
                             headerImage.setImageDrawable(resource)
 
                             if (resource != null) {
-                                supportStartPostponedEnterTransition()
+                                startEnterTransitionIfPostponed()
                             }
                         }
 
                         override fun onLoadFailed(errorDrawable: Drawable?) {
-                            supportStartPostponedEnterTransition()
+                            startEnterTransitionIfPostponed()
                         }
                     }
                 )
+        }
+    }
+
+    private fun startEnterTransitionIfPostponed() {
+        if (isEnterTransitionPostponed) {
+            supportStartPostponedEnterTransition()
+            isEnterTransitionPostponed = false
         }
     }
 

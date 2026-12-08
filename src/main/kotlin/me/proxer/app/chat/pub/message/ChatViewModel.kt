@@ -1,7 +1,5 @@
 package me.proxer.app.chat.pub.message
 
-import com.gojuno.koptional.rxjava2.filterSome
-import com.gojuno.koptional.toOptional
 import io.reactivex.Flowable
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -14,6 +12,8 @@ import me.proxer.app.util.extension.buildSingle
 import me.proxer.app.util.extension.subscribeAndLogErrors
 import me.proxer.app.util.extension.toParsedMessage
 import me.proxer.app.util.rx.RxRetryWithDelay
+import me.proxer.app.util.rx.rxjava2.filterSome
+import me.proxer.app.util.rx.toOptional
 import me.proxer.library.enums.ChatMessageAction
 import org.threeten.bp.Instant
 import java.util.Collections.emptyList
@@ -100,7 +100,7 @@ class ChatViewModel(private val chatRoomId: String) : PagedViewModel<ParsedChatM
             .filterSome()
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
-            .subscribe { draft.value = it }
+            .subscribe { value -> draft.value = value }
     }
 
     fun updateDraft(draft: String) {

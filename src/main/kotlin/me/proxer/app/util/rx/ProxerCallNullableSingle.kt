@@ -1,7 +1,5 @@
 package me.proxer.app.util.rx
 
-import com.gojuno.koptional.Optional
-import com.gojuno.koptional.toOptional
 import io.reactivex.Single
 import io.reactivex.SingleObserver
 import io.reactivex.disposables.Disposable

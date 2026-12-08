@@ -15,25 +15,33 @@ enum class Theme(
     val preferenceId: String,
     @StringRes val themeName: Int,
     @StyleRes val main: Int,
-    @StyleRes val noBackground: Int
+    @StyleRes val noBackground: Int,
+    @StyleRes val mainLegacy: Int,
+    @StyleRes val noBackgroundLegacy: Int
 ) {
     CLASSIC(
         "0",
         R.string.theme_classic,
         R.style.Theme_App,
-        R.style.Theme_App_NoBackground
+        R.style.Theme_App_NoBackground,
+        R.style.Theme_App_Legacy,
+        R.style.Theme_App_Legacy_NoBackground
     ),
     BLUE_GREEN(
         "1",
         R.string.theme_bg,
         R.style.Theme_App_BG,
-        R.style.Theme_App_BG_NoBackground
+        R.style.Theme_App_BG_NoBackground,
+        R.style.Theme_App_BG_Legacy,
+        R.style.Theme_App_BG_Legacy_NoBackground
     ),
     GLOOMY(
         "2",
         R.string.theme_gloomy,
         R.style.Theme_App_Gloomy,
-        R.style.Theme_App_Gloomy_NoBackground
+        R.style.Theme_App_Gloomy_NoBackground,
+        R.style.Theme_App_Gloomy_Legacy,
+        R.style.Theme_App_Gloomy_Legacy_NoBackground
     );
 
     @ColorInt
